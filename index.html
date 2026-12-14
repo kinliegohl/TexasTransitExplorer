@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Texas Public Transportation Accessibility Explorer</title>
+
+    <!-- ARCGIS MAPS SDK -->
+    <script type="module" src="https://js.arcgis.com/5.1/"></script>
+
+    <link
+        rel="stylesheet"
+        href="https://js.arcgis.com/5.1/esri/themes/light/main.css"
+    >
+
+    <link rel="stylesheet" href="style.css">
+
+
+    <style>
+
+        /* CENSUS MAP LEGEND */
+
+        #census-legend {
+            margin-top: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 25px;
+            height: 18px;
+            border: 1px solid #8B7A9E;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .legend-note {
+            font-size: 12px;
+            color: #665B73;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .legend-subtitle {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        /* PROJECT RESEARCH QUESTIONS */
+
+        #research-questions {
+            padding-left: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        #research-questions li {
+            margin-bottom: 8px;
+        }
+
+        /* DATA SOURCES */
+
+        #data-sources {
+            padding-left: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        #data-sources li {
+            margin-bottom: 12px;
+        }
+
+        #data-sources a {
+            color: #674591;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        #data-sources a:hover {
+            color: #402569;
+        }
+
+        .source-note {
+            font-size: 12px;
+            color: #665B73;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- PAGE HEADER -->
+
+    <header id="header">
+
+        <h1>
+            Texas Public Transportation Accessibility Explorer
+        </h1>
+
+        <p>
+            Exploring public transportation availability
+            and accessibility across Dallas, Tarrant,
+            and Denton counties
+        </p>
+
+    </header>
+
+
+
+    <!-- MAIN APPLICATION -->
+
+    <main id="main-container">
+
+
+        <!-- SIDEBAR -->
+
+        <aside id="sidebar">
+
+
+            <!-- INTRODUCTION -->
+
+            <h2>Explore DFW Transit</h2>
+
+            <p>
+                Explore public transportation locations
+                and potential accessibility gaps across
+                the Dallas-Fort Worth region and
+                Denton County.
+            </p>
+
+
+
+            <!-- MAP LAYERS -->
+
+            <h3>Map Layers</h3>
+
+            <p>DART Bus Stops</p>
+
+            <p>DART Rail Stations</p>
+
+            <p>Trinity Metro Bus Stops</p>
+
+            <p>DCTA Bus Stops</p>
+
+            <p>Households Without Vehicles</p>
+
+            <p>Unified Transit Coverage Areas</p>
+
+
+
+            <!-- CENSUS LEGEND -->
+
+            <h3>Census Map Legend</h3>
+
+            <p class="legend-subtitle">
+                Number of households without a vehicle
+                available in each census tract.
+            </p>
+
+
+            <div id="census-legend">
+
+
+                <div class="legend-item">
+
+                    <span
+                        class="legend-color"
+                        style="background-color: #EBE1F7;">
+                    </span>
+
+                    <span>
+                        Light purple: Fewer households
+                    </span>
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span
+                        class="legend-color"
+                        style="background-color: #C2A5DC;">
+                    </span>
+
+                    <span>
+                        Medium-light purple
+                    </span>
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span
+                        class="legend-color"
+                        style="background-color: #946CBB;">
+                    </span>
+
+                    <span>
+                        Medium purple
+                    </span>
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span
+                        class="legend-color"
+                        style="background-color: #674591;">
+                    </span>
+
+                    <span>
+                        Medium-dark purple
+                    </span>
+
+                </div>
+
+
+                <div class="legend-item">
+
+                    <span
+                        class="legend-color"
+                        style="background-color: #402569;">
+                    </span>
+
+                    <span>
+                        Dark purple: More households
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+            <p class="legend-note">
+
+                Darker purple areas represent census
+                tracts with larger numbers of households
+                without a vehicle available.
+
+                These values are household counts,
+                not percentages.
+
+            </p>
+
+
+
+            <!-- ABOUT THE PROJECT -->
+
+            <h3>About This Project</h3>
+
+            <p>
+                The Texas Public Transportation
+                Accessibility Explorer examines the
+                geographic relationship between public
+                transit availability and transportation
+                needs across Dallas, Tarrant, and
+                Denton counties.
+            </p>
+
+            <p>
+                Using public transit stops, transit
+                coverage areas, and U.S. Census household
+                vehicle availability data, this application
+                helps identify communities that may have
+                limited access to public transportation.
+            </p>
+
+
+
+            <!-- RESEARCH QUESTIONS -->
+
+            <p><strong>Research Questions:</strong></p>
+
+            <ul id="research-questions">
+
+                <li>
+                    Where is public transit most concentrated?
+                </li>
+
+                <li>
+                    Which areas have limited proximity to transit?
+                </li>
+
+                <li>
+                    Where do higher numbers of households
+                    without vehicles overlap with transit
+                    coverage gaps?
+                </li>
+
+                <li>
+                    How does transit availability vary
+                    across the region?
+                </li>
+
+            </ul>
+
+
+
+            <!-- PROJECT PURPOSE -->
+
+            <p>
+                This application is intended to support
+                transportation planning, community
+                development, and further geographic research.
+            </p>
+
+
+
+            <!-- PROJECT LIMITATIONS -->
+
+            <p class="legend-note">
+
+                <strong>Project Limitations:</strong>
+
+                Transit proximity is an exploratory measure.
+                This application does not measure service
+                frequency, operating hours, pedestrian
+                accessibility, or actual travel time.
+
+            </p>
+
+
+
+            <!-- DATA SOURCES -->
+
+            <h3>Data Sources</h3>
+
+            <p>
+                This application uses public transportation
+                and U.S. Census data from the following sources.
+            </p>
+
+
+            <ul id="data-sources">
+
+
+                <li>
+
+                    <strong>U.S. Census Bureau</strong>
+
+                    <br>
+
+                    American Community Survey (ACS)
+                    2020–2024, five-year estimates.
+                    Table B08201: Household Size by
+                    Vehicles Available.
+
+                    <br>
+
+                    <a
+                        href="https://data.census.gov/table/ACSDT5Y2024.B08201"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        View ACS Census Data
+                    </a>
+
+                    <br>
+
+                    <a
+                        href="https://www.census.gov/programs-surveys/acs"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        ACS Program Information
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <strong>Dallas Area Rapid Transit (DART)</strong>
+
+                    <br>
+
+                    DART bus stop and rail station
+                    geographic feature services.
+
+                    <br>
+
+                    <a
+                        href="https://services2.arcgis.com/rwnOSbfKSwyTBcwN/ArcGIS/rest/services/dart_bus/FeatureServer/0"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        DART Bus Stops GIS Data
+                    </a>
+
+                    <br>
+
+                    <a
+                        href="https://services2.arcgis.com/rwnOSbfKSwyTBcwN/ArcGIS/rest/services/dart_rail/FeatureServer/0"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        DART Rail Stations GIS Data
+                    </a>
+
+                    <br>
+
+                    <a
+                        href="https://www.dart.org/guide/transit-and-use/dart-schedules-and-maps"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        DART Schedules and Maps
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <strong>Trinity Metro</strong>
+
+                    <br>
+
+                    Trinity Metro bus stop geographic
+                    feature service.
+
+                    <br>
+
+                    <a
+                        href="https://services7.arcgis.com/ZodPOMBKsdAsTqF4/ArcGIS/rest/services/TPCSA_Transit_Stops/FeatureServer/47"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Trinity Metro Stops GIS Data
+                    </a>
+
+                    <br>
+
+                    <a
+                        href="https://ridetrinitymetro.org/gtfs-data/"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Trinity Metro GTFS Data
+                    </a>
+
+                </li>
+
+
+                <li>
+
+                    <strong>Denton County Transportation Authority (DCTA)</strong>
+
+                    <br>
+
+                    Denton bus stop geographic feature service.
+
+                    <br>
+
+                    <a
+                        href="https://services2.arcgis.com/VNo0ht0YPXJoI4oE/arcgis/rest/services/Denton_Bus_Stops/FeatureServer/0"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        DCTA Bus Stops GIS Data
+                    </a>
+
+                    <br>
+
+                    <a
+                        href="https://www.dcta.net/resources/open-data"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        DCTA Open Data Resources
+                    </a>
+
+                </li>
+
+
+            </ul>
+
+
+            <p class="source-note">
+
+                Transit geographic layers are accessed
+                through hosted ArcGIS feature services.
+                Agency websites provide additional
+                information about transit data and services.
+                Census data are based on American Community
+                Survey estimates.
+
+            </p>
+
+
+
+            <!-- MAP STATUS -->
+
+            <h3>Map Status</h3>
+
+            <p id="map-status">
+                Loading ArcGIS map...
+            </p>
+
+
+        </aside>
+
+
+
+        <!-- ARCGIS MAP -->
+
+        <section id="map-container">
+
+            <arcgis-map
+                id="transitMap"
+                basemap="streets"
+                center="-96.8, 32.9"
+                zoom="10">
+
+                <arcgis-zoom slot="top-left"></arcgis-zoom>
+
+            </arcgis-map>
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- FOOTER -->
+
+    <footer id="footer">
+
+        <p>
+            Texas Public Transportation Accessibility Explorer
+        </p>
+
+    </footer>
+
+
+
+    <!-- APPLICATION JAVASCRIPT -->
+
+    <script type="module" src="main.js"></script>
+
+
+</body>
+
+</html>
